@@ -1,0 +1,9 @@
+import type { Scores, Turn } from './types';
+const fillers = ['um', 'uh', 'actually', 'basically', 'you know', 'like', 'i mean'];
+export function words(text: string) { return (text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || []); }
+export function metrics(turns: Turn[]) { const all = words(turns.map(t => t.answer).join(' ')); const duration = turns.reduce((n,t)=>n+t.duration,0); const fillerCounts = fillers.map(f => ({ f, n: (turns.map(t=>t.answer.toLowerCase()).join(' ').match(new RegExp(`\\b${f}\\b`, 'g')) || []).length })).filter(x=>x.n); const starts = turns.map(t=>words(t.answer).slice(0,3).join(' ')).filter(Boolean); const repeated = [...new Set(starts.filter((s,i,a)=>a.indexOf(s)!==i))]; return { totalWords: all.length, wpm: duration ? Math.round(all.length/(duration/60)) : null, average: turns.length ? Math.round(all.length/turns.length) : 0, unique: new Set(all.filter(w=>w.length>2)).size, fillers: fillerCounts, repeated }; }
+export function totalScore(s: Scores) { return Math.round(s.grammar + s.vocabulary + s.sentenceFormation + s.fluency + s.clarity + s.comprehension + s.interaction); }
+export const scoreWeights: Scores = { grammar:20, vocabulary:15, sentenceFormation:15, fluency:15, clarity:15, comprehension:10, interaction:10 };
+export function weightedScores(ratings: Scores): Scores { return Object.fromEntries(Object.entries(scoreWeights).map(([key, weight])=>[key, (ratings[key as keyof Scores]/5)*weight])) as Scores; }
+export function level(score: number) { if(score<=20)return 'Beginner'; if(score<=40)return 'Elementary'; if(score<=60)return 'Developing'; if(score<=75)return 'Intermediate'; if(score<=90)return 'Upper Intermediate'; return 'Advanced'; }
+export function reliable(turns: Turn[]) { const count=turns.filter(t=>words(t.answer).length>=3).length, countWords=metrics(turns).totalWords; return { count, countWords, sufficient: count>=4&&countWords>=60, completed: count>=8&&countWords>=60 }; }
