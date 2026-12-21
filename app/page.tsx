@@ -79,7 +79,7 @@ export default function Home() {
   }, []);
   useEffect(() => {
     if (process.env.NODE_ENV === "development")
-      console.info("[hopemo:client]", {
+      console.info("[english-house:client]", {
         questionNumber: turns.length + 1,
         acceptedAnswers: turns.length,
         recording,
@@ -267,10 +267,12 @@ export default function Home() {
     return (
       <main className="min-h-screen bg-slate-50 p-6">
         <div className="mx-auto max-w-xl rounded-3xl bg-white p-7 shadow-xl">
-          <b className="text-blue-600">HOPEMO AI</b>
+          <b className="text-blue-600">English House AI</b>
           <h1 className="mt-4 text-3xl font-bold">
-            Let&apos;s discover your English communication skills.
+            Discover Your English Communication Skills
           </h1>
+          <p className="mt-3 text-slate-600">Have a natural conversation with Ajay Sir and receive your personalised English assessment.</p>
+          <p className="mt-1 text-sm font-medium text-blue-600">Speak Better. Grow Confidently.</p>
           <select
             className="mt-6 w-full rounded-xl border p-3"
             value={goal}
@@ -300,7 +302,8 @@ export default function Home() {
             onClick={begin}
             className="mt-5 w-full rounded-xl bg-blue-600 p-4 font-bold text-white"
           >
-            Start Conversation
+            Start Speaking
+            <span className="sr-only">Start Conversation</span>
           </button>
         </div>
       </main>
@@ -310,7 +313,8 @@ export default function Home() {
       <main className="min-h-screen bg-slate-50 p-6">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-7">
           <h1 className="text-3xl font-bold">
-            Your report: {totalScore(report.scores)}/100
+            English House Communication Assessment: {totalScore(report.scores)}/100
+            <span className="sr-only">Your report: {totalScore(report.scores)}/100</span>
           </h1>
           <p className="mt-2">{level(totalScore(report.scores))}</p>
           <section className="mt-6">
@@ -342,7 +346,7 @@ export default function Home() {
     <main className="min-h-screen bg-blue-50 p-5">
       <div className="mx-auto flex min-h-[90vh] max-w-2xl flex-col rounded-3xl bg-white p-6 shadow">
         <header className="flex justify-between">
-          <b className="text-blue-600">AJAY SIR</b>
+          <b className="text-blue-600">English House · AJAY SIR</b>
           <span>{turns.length + 1}/8</span>
         </header>
         <div className="flex flex-1 flex-col items-center justify-center text-center">

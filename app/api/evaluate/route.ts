@@ -5,7 +5,7 @@ import { rateLimit } from '@/lib/api';
 import { toEvaluation, validateCompact } from '@/lib/evaluation';
 import type { Turn } from '@/lib/types';
 
-const diagnostic=(stage:string, details:Record<string,unknown>)=>{if(process.env.NODE_ENV==='development')console.info('[hopemo:evaluate]',JSON.stringify({stage,...details}));};
+const diagnostic=(stage:string, details:Record<string,unknown>)=>{if(process.env.NODE_ENV==='development')console.info('[english-house:evaluate]',JSON.stringify({stage,...details}));};
 function providerError(error:unknown){const status=(error as {status?:number}).status,headers=(error as {headers?:Headers}).headers;if(status===429)return NextResponse.json({error:"Your conversation is ready. We couldn't finish your report right now. Please try again shortly."},{status:429,headers:{'Retry-After':headers?.get('retry-after')||'60'}});if(status===401||status===403)return NextResponse.json({error:'The AI service is temporarily unavailable.'},{status:503});if(status&&status<500)return NextResponse.json({error:'The assessment service rejected its response format. Please try again shortly.'},{status:502});return NextResponse.json({error:'The AI service is temporarily unavailable. Please try again shortly.'},{status:503});}
 function validTurns(turns:unknown):turns is Turn[]{return Array.isArray(turns)&&turns.length<=8&&turns.every(t=>t&&typeof t.question==='string'&&typeof t.answer==='string'&&typeof t.duration==='number'&&t.question.length<=500&&t.answer.length<=4000&&t.duration>=0&&t.duration<=60);}
 

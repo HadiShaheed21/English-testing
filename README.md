@@ -1,6 +1,6 @@
-# HOPEMO AI
+# English House AI
 
-HOPEMO AI is a free-tier-friendly English communication assessment MVP. Learners speak with Ajay Sir, receive an evidence-based communication assessment, and get a locally generated seven-day practice plan.
+English House AI is a free-tier-friendly English communication assessment MVP. **Speak Better. Grow Confidently.** Learners speak with Ajay Sir, receive an evidence-based communication assessment, and get a locally generated seven-day practice plan.
 
 ## Features
 

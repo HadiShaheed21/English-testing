@@ -82,7 +82,7 @@ test.beforeEach(async ({ page }) => {
 });
 test("manual eight answers reaches report", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Start Conversation").click();
+  await page.getByText("Start Speaking").click();
   for (let i = 0; i < 8; i++) {
     await page.getByRole("button", { name: "Start recording" }).click();
     await page.getByRole("button", { name: "Stop recording" }).click();
