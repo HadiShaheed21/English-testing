@@ -2,12 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color: #0f172a; background: #f8fafc; }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font-family: Arial, Helvetica, sans-serif; }
-button, input, select { font: inherit; }
-.wave span { animation: wave .8s ease-in-out infinite alternate; }
-.wave span:nth-child(2n) { animation-delay: .18s; }
-.wave span:nth-child(3n) { animation-delay: .35s; }
-@keyframes wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
-@media print { .no-print { display: none !important; } body { background: white; } }
+:root {
+  color: #111111;
+  background: #f8fafc;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family:
+    Poppins,
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+[lang="ml"] {
+  font-family: "Noto Sans Malayalam", "Noto Sans", sans-serif;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+select:focus-visible {
+  outline: 3px solid #36c6ed;
+  outline-offset: 3px;
+}
+.brand-gradient {
+  background: linear-gradient(100deg, #e93679 5%, #f45b87 55%, #258dce);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.soft-grid {
+  background-image: radial-gradient(#258dce24 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.wave span {
+  animation: wave 0.8s ease-in-out infinite alternate;
+}
+.wave span:nth-child(2n) {
+  animation-delay: 0.18s;
+}
+.wave span:nth-child(3n) {
+  animation-delay: 0.35s;
+}
+@keyframes wave {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}

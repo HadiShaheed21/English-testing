@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint .",
-    "test": "vitest run --exclude e2e/**"
+    "test": "vitest run --exclude 'e2e/**'"
   },
   "dependencies": {
     "groq-sdk": "^0.9.1",

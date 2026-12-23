@@ -1,15 +1,19 @@
 # English House AI
 
-English House AI is a free-tier-friendly English communication assessment MVP. **Speak Better. Grow Confidently.** Learners speak with Ajay Sir, receive an evidence-based communication assessment, and get a locally generated seven-day practice plan.
+English House AI is a free-tier-friendly general English practice assessment. **Speak Better. Grow Confidently.** Learners respond to ten Malayalam situations in English and receive a question-by-question report and seven-day practice plan.
 
 ## Features
 
-- Eight-round voice conversation with manual and hands-free modes
+- Ten fixed, progressive general English questions with spoken answers and skips
+- Local reference-answer grading and one compact Groq batch for answers needing semantic review
+- Preliminary 100-mark practice level and personalised grammar report
+- The original eight-round conversational assessment remains available at `/legacy`
 - Browser microphone recording, speech playback, replay, pause, and retry controls
 - Groq Whisper transcription and contextual Groq teacher questions
 - Evidence-based 0–5 skill ratings with deterministic TypeScript weighting
 - Personalised report, corrections, speaking metrics, practice plan, PDF printing, and local history
 - Malayalam/Manglish assistance without treating translated help as demonstrated English
+- Ajay Sir portrait with browser-local greeting, speaking, listening, thinking, pause, and completion indicators
 
 ## Technology
 
@@ -49,4 +53,6 @@ npm run build
 
 ## MVP limitations
 
-Browser tests mock microphone, speech synthesis, Groq responses, and printing. Physical-device microphone permissions, real voice selection, autoplay behavior, and live Groq quotas require manual verification. Audio is not stored by the app.
+Browser tests mock microphone, speech synthesis, Groq responses, and printing. Physical-device microphone permissions, real voice selection, autoplay behavior, and live Groq quotas require manual verification. Audio is not stored by the app. Translation tasks do not establish pronunciation or spontaneous fluency, and these levels are not IELTS or CEFR equivalents.
+
+The supplied Ajay Sir artwork is a single portrait composite. The avatar currently uses state-driven status, waveform, and speaking glow around that portrait. Its face does not blink, move its eyes, or lip-sync. Those motions require a consistently rigged GLB/VRM of the same character with eye, brow, and mouth blendshapes, including A/E/I/O/U and M/B/P visemes. Browser SpeechSynthesis does not expose audio samples or reliable phoneme timing, so even with a rig, precise lip-sync would need a voice source that provides timing or accessible audio.
