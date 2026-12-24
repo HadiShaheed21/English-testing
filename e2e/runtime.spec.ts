@@ -14,7 +14,7 @@ test("current homepage renders without browser errors and API routes respond", a
   );
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /How Good Is Your Spoken English/ }),
+    page.getByRole("heading", { name: /How Good Is Your English/ }),
   ).toBeVisible();
   await expect(page.locator('img[src*="ajay-sir"]')).toBeVisible();
   await page.getByRole("button", { name: "Start Free Assessment" }).click();

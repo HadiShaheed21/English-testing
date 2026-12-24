@@ -9,10 +9,12 @@ import {
 } from "@/lib/assessment/general-english";
 import type { Answer, makeReport } from "@/lib/assessment/general-scoring";
 type Step = "home" | "prepare" | "intro" | "quiz" | "analysis" | "report";
+type AnswerMode = "speak" | "type";
 type Report = ReturnType<typeof makeReport>;
 export default function GeneralAssessment() {
   const [step, setStep] = useState<Step>("home"),
     [name, setName] = useState(""),
+    [mode, setMode] = useState<AnswerMode>("speak"),
     [auto, setAuto] = useState(false),
     [slow, setSlow] = useState(false),
     [index, setIndex] = useState(0),
@@ -118,7 +120,9 @@ export default function GeneralAssessment() {
       playback.current = false;
       setAvatar("idle");
       if (event.error !== "canceled" && event.error !== "interrupted")
-        setError("Ajay Sir could not play this question. Read it below or select Repeat question.");
+        setError(
+          "Ajay Sir could not play this question. Read it below or select Repeat question.",
+        );
     };
     en.onstart = () => {
       if (id === speechId.current) setAvatar("speaking");
@@ -135,7 +139,9 @@ export default function GeneralAssessment() {
       } catch {
         playback.current = false;
         setAvatar("idle");
-        setError("Ajay Sir could not play the Malayalam question. Read it below or select Repeat question.");
+        setError(
+          "Ajay Sir could not play the Malayalam question. Read it below or select Repeat question.",
+        );
       }
     };
     ml.onend = done;
@@ -145,7 +151,9 @@ export default function GeneralAssessment() {
     } catch {
       playback.current = false;
       setAvatar("idle");
-      setError("Ajay Sir could not play this question. Read it below or select Repeat question.");
+      setError(
+        "Ajay Sir could not play this question. Read it below or select Repeat question.",
+      );
     }
   }
   async function microphoneCheck() {
@@ -159,7 +167,8 @@ export default function GeneralAssessment() {
     }
   }
   async function record() {
-    if (recording || playback.current || pausedRef.current || locked.current) return;
+    if (recording || playback.current || pausedRef.current || locked.current)
+      return;
     setRetryRecording(false);
     setError("");
     try {
@@ -268,7 +277,7 @@ export default function GeneralAssessment() {
     setAvatar("thinking");
     navigate("analysis");
     const abort = new AbortController();
-    const timeout = window.setTimeout(() => abort.abort(), 45000);
+    const timeout = window.setTimeout(() => abort.abort(), 60000);
     controller.current = abort;
     try {
       const response = await fetch("/api/general-evaluate", {
@@ -279,9 +288,19 @@ export default function GeneralAssessment() {
       });
       const data = await response.json().catch(() => null);
       if (!response.ok)
-        throw Error(data?.error || `Report generation failed (HTTP ${response.status}). Please retry.`);
-      if (!data?.report || typeof data.report.score !== "number" || !Array.isArray(data.report.answers) || data.report.answers.length !== 10)
-        throw Error("The report response was incomplete. Your answers are saved; please retry.");
+        throw Error(
+          data?.error ||
+            `Report generation failed (HTTP ${response.status}). Please retry.`,
+        );
+      if (
+        !data?.report ||
+        typeof data.report.score !== "number" ||
+        !Array.isArray(data.report.answers) ||
+        data.report.answers.length !== 10
+      )
+        throw Error(
+          "The report response was incomplete. Your answers are saved; please retry.",
+        );
       setReport(data.report);
       setAvatar("completed");
       navigate("report");
@@ -324,6 +343,7 @@ export default function GeneralAssessment() {
     if (locked.current) return;
     const next = [...answers, { id: index + 1, answer: null }];
     setAnswers(next);
+    setDraft("");
     if (index === 9) finish(next);
     else {
       setIndex(index + 1);
@@ -392,11 +412,12 @@ export default function GeneralAssessment() {
               </p>
               <h1 className="mt-4 text-5xl font-extrabold leading-tight">
                 How Good Is Your{" "}
-                <span className="text-[#ed3975]">Spoken English?</span>
+                <span className="text-[#ed3975]">English?</span>
               </h1>
               <p className="mt-5 text-lg text-slate-600">
-                Take a short assessment with Ajay Sir and discover your grammar
-                strengths, common mistakes and what to practise next.
+                Speak or type your answers to ten everyday questions from Ajay
+                Sir. Discover your grammar strengths, common mistakes and what
+                to practise next.
               </p>
               <button
                 onClick={() => navigate("prepare")}
@@ -429,10 +450,43 @@ export default function GeneralAssessment() {
         )}
         {step === "prepare" && (
           <section className="mx-auto max-w-lg rounded-3xl bg-white p-7">
-            <h1 className="text-3xl font-bold">Microphone check</h1>
+            <h1 className="text-3xl font-bold">Choose how to answer</h1>
             <p className="mt-3 text-slate-600">
-              Find a quiet place. You can say each answer naturally in English.
+              Answer in English using your voice or keyboard. Both use the same
+              ten questions and grading.
             </p>
+            <fieldset className="mt-5">
+              <legend className="font-semibold">Answer method</legend>
+              <div className="mt-2 grid grid-cols-2 gap-3">
+                <label
+                  className={`cursor-pointer rounded-xl border p-3 ${mode === "speak" ? "border-[#258dce] bg-[#eaf5ff]" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="answer-method"
+                    value="speak"
+                    checked={mode === "speak"}
+                    onChange={() => setMode("speak")}
+                  />{" "}
+                  Speak answers
+                </label>
+                <label
+                  className={`cursor-pointer rounded-xl border p-3 ${mode === "type" ? "border-[#258dce] bg-[#eaf5ff]" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="answer-method"
+                    value="type"
+                    checked={mode === "type"}
+                    onChange={() => {
+                      setMode("type");
+                      setAuto(false);
+                    }}
+                  />{" "}
+                  Type answers
+                </label>
+              </div>
+            </fieldset>
             <label className="mt-5 block">
               First name (optional)
               <input
@@ -441,23 +495,36 @@ export default function GeneralAssessment() {
                 className="mt-2 w-full rounded-xl border p-3"
               />
             </label>
-            <button
-              onClick={microphoneCheck}
-              className="mt-5 w-full rounded-xl border p-3"
-            >
-              {micReady ? "Microphone ready · Check again" : "Check microphone"}
-            </button>
-            <label className="mt-4 flex gap-2">
-              <input
-                type="checkbox"
-                checked={auto}
-                onChange={(e) => setAuto(e.target.checked)}
-              />
-              Hands-free mode
-            </label>
-            <p className="mt-4 text-xs text-slate-500">
-              Your audio is sent for transcription and not stored by this app.
-            </p>
+            {mode === "speak" && (
+              <>
+                <button
+                  onClick={microphoneCheck}
+                  className="mt-5 w-full rounded-xl border p-3"
+                >
+                  {micReady
+                    ? "Microphone ready · Check again"
+                    : "Check microphone"}
+                </button>
+                <label className="mt-4 flex gap-2">
+                  <input
+                    type="checkbox"
+                    checked={auto}
+                    onChange={(e) => setAuto(e.target.checked)}
+                  />
+                  Hands-free mode
+                </label>
+                <p className="mt-4 text-xs text-slate-500">
+                  Your audio is sent for transcription and not stored by this
+                  app.
+                </p>
+              </>
+            )}
+            {mode === "type" && (
+              <p className="mt-4 text-xs text-slate-500">
+                Your typed answers are used only to prepare this session&apos;s
+                report.
+              </p>
+            )}
             <button
               onClick={() => navigate("intro")}
               className={`mt-6 w-full ${btn}`}
@@ -485,7 +552,7 @@ export default function GeneralAssessment() {
             <button
               onClick={() => {
                 navigate("quiz");
-                speak(0, auto ? record : undefined);
+                if (mode === "speak") speak(0, auto ? record : undefined);
               }}
               className={`mt-4 w-full ${btn}`}
             >
@@ -550,7 +617,7 @@ export default function GeneralAssessment() {
                 <p className="mt-2 text-sm text-slate-500">
                   {generalQuestions[index].prompt}
                 </p>
-                {draft && (
+                {mode === "speak" && draft && (
                   <div className="mt-4 rounded-xl bg-[#eaf5ff] p-4">
                     <p>Your answer: {draft}</p>
                     <button onClick={() => accept()} className={`mt-3 ${btn}`}>
@@ -564,36 +631,70 @@ export default function GeneralAssessment() {
                     </button>
                   </div>
                 )}
-                <div className="mt-4 flex items-center gap-3 sm:mt-6">
-                  <button
-                    aria-label={
-                      recording ? "Stop recording" : "Start recording"
-                    }
-                    disabled={paused || !!draft || avatar === "speaking"}
-                    onClick={() => (recording ? stop() : record())}
-                    className="grid h-16 w-16 place-items-center rounded-full bg-[#258dce] text-white disabled:opacity-50"
-                  >
-                    {recording ? <Square /> : <Mic />}
-                  </button>
-                  <span className="text-sm text-slate-500">
-                    {recording ? "Listening to you..." : avatar === "speaking" ? "Ajay Sir is asking the question..." : "Tap to speak"}
-                  </span>
-                </div>
-                <div
-                  aria-label="Live microphone level"
-                  className="mt-3 flex h-7 items-center gap-1"
-                  role="img"
-                >
-                  {Array.from({ length: 18 }, (_, i) => (
-                    <span
-                      key={i}
-                      className="w-1 rounded-full bg-[#ed3975] transition-[height] duration-75"
-                      style={{
-                        height: `${recording ? Math.max(4, Math.round(micLevel * (8 + (i % 5) * 6))) : 4}px`,
-                      }}
+                {mode === "type" ? (
+                  <div className="mt-5">
+                    <label
+                      htmlFor="typed-answer"
+                      className="block font-semibold"
+                    >
+                      Your English answer
+                    </label>
+                    <textarea
+                      id="typed-answer"
+                      value={draft}
+                      maxLength={1000}
+                      rows={3}
+                      onChange={(event) => setDraft(event.target.value)}
+                      disabled={paused}
+                      placeholder="Type your answer here"
+                      className="mt-2 w-full rounded-xl border p-3 focus:border-[#258dce] focus:outline-none"
                     />
-                  ))}
-                </div>
+                    <button
+                      onClick={() => accept()}
+                      disabled={paused || !draft.trim()}
+                      className={`mt-3 disabled:opacity-50 ${btn}`}
+                    >
+                      Submit answer
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-4 flex items-center gap-3 sm:mt-6">
+                    <button
+                      aria-label={
+                        recording ? "Stop recording" : "Start recording"
+                      }
+                      disabled={paused || !!draft || avatar === "speaking"}
+                      onClick={() => (recording ? stop() : record())}
+                      className="grid h-16 w-16 place-items-center rounded-full bg-[#258dce] text-white disabled:opacity-50"
+                    >
+                      {recording ? <Square /> : <Mic />}
+                    </button>
+                    <span className="text-sm text-slate-500">
+                      {recording
+                        ? "Listening to you..."
+                        : avatar === "speaking"
+                          ? "Ajay Sir is asking the question..."
+                          : "Tap to speak"}
+                    </span>
+                  </div>
+                )}
+                {mode === "speak" && (
+                  <div
+                    aria-label="Live microphone level"
+                    className="mt-3 flex h-7 items-center gap-1"
+                    role="img"
+                  >
+                    {Array.from({ length: 18 }, (_, i) => (
+                      <span
+                        key={i}
+                        className="w-1 rounded-full bg-[#ed3975] transition-[height] duration-75"
+                        style={{
+                          height: `${recording ? Math.max(4, Math.round(micLevel * (8 + (i % 5) * 6))) : 4}px`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
                 <div className="mt-5 flex flex-wrap gap-2 text-sm">
                   <button
                     onClick={() => speak()}
@@ -636,6 +737,12 @@ export default function GeneralAssessment() {
             </h1>
             <p className="mt-2 text-slate-600">Preparing your report</p>
             {error && (
+              <p className="mt-4 text-red-700">
+                Your answers are saved in this session. Try generating the
+                report again.
+              </p>
+            )}
+            {error && (
               <button onClick={() => finish(answers)} className={`mt-5 ${btn}`}>
                 Retry Report
               </button>
@@ -654,6 +761,11 @@ export default function GeneralAssessment() {
               {report.score}/100
             </p>
             <p>{report.level} · Preliminary practice level</p>
+            <p className="mt-2 text-sm text-slate-600">
+              {mode === "type"
+                ? "Based on your typed English translations. Speaking and pronunciation were not assessed."
+                : "Based on your spoken English translations. Pronunciation was not scored."}
+            </p>
             <p>
               {report.attempted} attempted · {report.skipped} skipped
             </p>
@@ -661,6 +773,25 @@ export default function GeneralAssessment() {
               Basic English: {report.basic}/50 · Practical grammar:{" "}
               {report.practical}/50
             </p>
+            <h2 className="mt-7 text-xl font-bold">Your skill scores</h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {report.skills.map((skill) => (
+                <div key={skill.name} className="rounded-xl border p-4">
+                  <div className="flex justify-between gap-3 font-semibold">
+                    <span>{skill.name}</span>
+                    <span>
+                      {skill.score}/{skill.max}
+                    </span>
+                  </div>
+                  <div className="mt-3 h-2 rounded-full bg-slate-100">
+                    <div
+                      className="h-2 rounded-full bg-[#258dce]"
+                      style={{ width: `${(skill.score / skill.max) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
             <h2 className="mt-7 text-xl font-bold">Concepts</h2>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {report.concepts.map((c) => (
@@ -677,8 +808,13 @@ export default function GeneralAssessment() {
                     {generalQuestions[a.id - 1].malayalam}
                   </p>
                   <p>Your answer: {a.answer || "Skipped"}</p>
-                  <p>Suggested: {a.suggested}</p>
+                  <p>Suggested expression: {a.suggested}</p>
                   <p>Marks: {a.total}/10</p>
+                  <p className="text-sm text-slate-600">
+                    Grammar {a.marks.grammar}/4 · Meaning {a.marks.meaning}/3 ·
+                    Sentence formation {a.marks.formation}/2 · Vocabulary{" "}
+                    {a.marks.vocabulary}/1
+                  </p>
                   <p>Why: {a.explanation}</p>
                   <p>Practice: {a.practice}</p>
                 </article>

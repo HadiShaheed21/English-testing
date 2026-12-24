@@ -98,8 +98,56 @@ test("back confirmation preserves progress until leaving", async ({ page }) => {
   await page.getByRole("button", { name: "Back" }).click();
   await page.getByRole("button", { name: "Leave Assessment" }).click();
   await expect(
-    page.getByRole("heading", { name: "Microphone check" }),
+    page.getByRole("heading", { name: "Choose how to answer" }),
   ).toBeVisible();
+});
+test("typed answers complete the same ten-question assessment without microphone access", async ({
+  page,
+}) => {
+  let transcriptionCalls = 0;
+  await page.addInitScript(() => {
+    (window as any).__microphoneCalls = 0;
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: {
+        getUserMedia: async () => {
+          (window as any).__microphoneCalls++;
+          throw Error("Microphone should not be requested");
+        },
+      },
+    });
+  });
+  await page.route("**/api/transcribe", (route) => {
+    transcriptionCalls++;
+    return route.abort();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Free Assessment" }).click();
+  await page.getByRole("radio", { name: "Type answers" }).check();
+  await expect(
+    page.getByRole("button", { name: "Check microphone" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Meet Ajay Sir" }).click();
+  await page.getByRole("button", { name: "Start Assessment" }).click();
+  for (let i = 0; i < 10; i++) {
+    await expect(page.getByText(`Question ${i + 1} of 10`)).toBeVisible();
+    await page
+      .getByRole("textbox", { name: "Your English answer" })
+      .fill(generalQuestions[i].accepted[0]);
+    await page.getByRole("button", { name: "Submit answer" }).click();
+  }
+  await expect(page.getByText("100/100")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Based on your typed English translations. Speaking and pronunciation were not assessed.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Your skill scores" }),
+  ).toBeVisible();
+  await expect(page.getByText("Grammar", { exact: true })).toBeVisible();
+  await expect(page.getByText("Seven-day practice plan")).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__microphoneCalls)).toBe(0);
+  expect(transcriptionCalls).toBe(0);
 });
 test("transcription failure has a working recording retry", async ({
   page,
@@ -145,12 +193,16 @@ test("hands-free mode advances through ten spoken answers", async ({
   await expect(page.getByText("100/100")).toBeVisible({ timeout: 15000 });
   await expect(page.getByText("10 attempted · 0 skipped")).toBeVisible();
 });
-test("Ajay Sir asks the English prompt and Malayalam question before listening", async ({ page }) => {
+test("Ajay Sir asks the English prompt and Malayalam question before listening", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     (window as any).__spoken = [];
     speechSynthesis.speak = (utterance: SpeechSynthesisUtterance) => {
       (window as any).__spoken.push(utterance);
-      queueMicrotask(() => utterance.onstart?.(new Event("start") as SpeechSynthesisEvent));
+      queueMicrotask(() =>
+        utterance.onstart?.(new Event("start") as SpeechSynthesisEvent),
+      );
     };
   });
   await page.goto("/");
@@ -158,22 +210,48 @@ test("Ajay Sir asks the English prompt and Malayalam question before listening",
   await page.getByText("Hands-free mode").click();
   await page.getByRole("button", { name: "Meet Ajay Sir" }).click();
   await page.getByRole("button", { name: "Start Assessment" }).click();
-  await expect.poll(() => page.evaluate(() => (window as any).__spoken.length)).toBe(1);
-  expect(await page.evaluate(() => (window as any).__spoken[0].text)).toBe(generalQuestions[0].prompt);
-  await expect(page.getByRole("button", { name: "Start recording" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Stop recording" })).toHaveCount(0);
-  await page.evaluate(() => (window as any).__spoken[0].onend?.(new Event("end")));
-  await expect.poll(() => page.evaluate(() => (window as any).__spoken.length)).toBe(2);
-  expect(await page.evaluate(() => (window as any).__spoken[1].text)).toBe(generalQuestions[0].malayalam);
-  await expect(page.getByRole("button", { name: "Stop recording" })).toHaveCount(0);
-  await page.evaluate(() => (window as any).__spoken[1].onend?.(new Event("end")));
-  await expect(page.getByRole("button", { name: "Stop recording" })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__spoken.length))
+    .toBe(1);
+  expect(await page.evaluate(() => (window as any).__spoken[0].text)).toBe(
+    generalQuestions[0].prompt,
+  );
+  await expect(
+    page.getByRole("button", { name: "Start recording" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Stop recording" }),
+  ).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as any).__spoken[0].onend?.(new Event("end")),
+  );
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__spoken.length))
+    .toBe(2);
+  expect(await page.evaluate(() => (window as any).__spoken[1].text)).toBe(
+    generalQuestions[0].malayalam,
+  );
+  await expect(
+    page.getByRole("button", { name: "Stop recording" }),
+  ).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as any).__spoken[1].onend?.(new Event("end")),
+  );
+  await expect(
+    page.getByRole("button", { name: "Stop recording" }),
+  ).toBeVisible();
 });
-test("failed report can be retried without losing ten answers", async ({ page }) => {
+test("failed report can be retried without losing ten answers", async ({
+  page,
+}) => {
   let requests = 0;
   await page.route("**/api/general-evaluate", (route) => {
     requests++;
-    if (requests === 1) return route.fulfill({ status: 503, json: { error: "Report service unavailable. Your answers are saved." } });
+    if (requests === 1)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Report service unavailable. Your answers are saved." },
+      });
     return route.continue();
   });
   await page.goto("/");
@@ -185,7 +263,9 @@ test("failed report can be retried without losing ten answers", async ({ page })
     await page.getByRole("button", { name: "Stop recording" }).click();
     await page.getByRole("button", { name: "Use answer" }).click();
   }
-  await expect(page.getByText("Report service unavailable. Your answers are saved.")).toBeVisible();
+  await expect(
+    page.getByText("Report service unavailable. Your answers are saved."),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Retry Report" }).click();
   await expect(page.getByText("100/100")).toBeVisible();
   await expect(page.getByText("10 attempted · 0 skipped")).toBeVisible();

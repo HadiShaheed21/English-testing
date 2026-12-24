@@ -14,7 +14,12 @@ export const generalQuestions: GeneralQuestion[] = [
     malayalam: "അവന്റെ പേര് എന്താണ്?",
     prompt:
       "Let's start with something simple. How would you ask this in English?",
-    accepted: ["What is his name?", "What's his name?"],
+    accepted: [
+      "What is his name?",
+      "What's his name?",
+      "Could you tell me his name?",
+      "Can you tell me his name?",
+    ],
     objective: "Basic interrogative sentence formation",
     concepts: ["Question formation", "Sentence construction"],
   },

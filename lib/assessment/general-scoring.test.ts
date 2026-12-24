@@ -34,6 +34,13 @@ describe("general English assessment", () => {
     expect(report.attempted).toBe(9);
     expect(report.skipped).toBe(1);
     expect(report.level).toBe("Upper Intermediate");
+    expect(report.skills).toEqual([
+      { name: "Grammar", score: 36, max: 40 },
+      { name: "Meaning", score: 27, max: 30 },
+      { name: "Sentence formation", score: 18, max: 20 },
+      { name: "Vocabulary", score: 9, max: 10 },
+    ]);
+    expect(report.feedback).toContain("skipped");
   });
   it("rejects out-of-range model marks", () => {
     expect(
